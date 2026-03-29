@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Briefing: AI Self Evaluation</title>
+    <style>
+      :root {
+        --background: #ffffff;
+        --surface: #f8fafc;
+        --surface-strong: #eef2ff;
+        --border: #e5e7eb;
+        --text-primary: #111827;
+        --text-muted: #6b7280;
+        --accent: #2563eb;
+        --accent-soft: rgba(37, 99, 235, 0.12);
+        --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0f172a;
+          --surface: #1e293b;
+          --surface-strong: #172554;
+          --border: #334155;
+          --text-primary: #f8fafc;
+          --text-muted: #94a3b8;
+          --accent: #60a5fa;
+          --accent-soft: rgba(96, 165, 250, 0.14);
+          --shadow: 0 18px 45px rgba(2, 6, 23, 0.35);
+        }
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 28%),
+          radial-gradient(circle at top right, rgba(14, 165, 233, 0.10), transparent 24%),
+          var(--background);
+        color: var(--text-primary);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+        line-height: 1.6;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      section {
+        padding: 56px 0;
+      }
+
+      .hero {
+        padding: 28px;
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        background:
+          linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(14, 165, 233, 0.06)),
+          var(--surface);
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -20% auto;
+        width: 260px;
+        height: 260px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 64%);
+        pointer-events: none;
+      }
+
+      .hero-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid rgba(37, 99, 235, 0.22);
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .version {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        padding-top: 6px;
+      }
+
+      h1 {
+        margin: 18px 0 10px;
+        font-size: clamp(2.4rem, 5vw, 3.35rem);
+        line-height: 1.04;
+        letter-spacing: -0.04em;
+      }
+
+      .tagline {
+        max-width: 760px;
+        margin: 0;
+        font-size: 1.08rem;
+        color: var(--text-primary);
+      }
+
+      .section-label {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel {
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background: var(--surface);
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .skill-identity strong {
+        display: block;
+        font-size: 1.15rem;
+        margin-bottom: 8px;
+      }
+
+      .muted {
+        color: var(--text-muted);
+      }
+
+      .pill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.36);
+        color: var(--text-primary);
+        font-size: 0.92rem;
+      }
+
+      .pill code,
+      .trigger code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      }
+
+      .pill code {
+        color: var(--accent);
+        background: transparent;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .feature-card {
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12));
+        padding: 22px;
+        transition:
+          transform 150ms ease,
+          box-shadow 150ms ease,
+          border-color 150ms ease;
+        min-height: 156px;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(37, 99, 235, 0.38);
+        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.10);
+      }
+
+      .feature-title {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .limitations {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--text-muted);
+      }
+
+      .limitations li + li {
+        margin-top: 10px;
+      }
+
+      .trigger {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 14px 16px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .trigger code {
+        font-size: 0.94rem;
+      }
+
+      .quick-start {
+        display: grid;
+        gap: 16px;
+      }
+
+      .quick-item {
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .quick-item .label {
+        display: block;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+
+      .quick-item pre {
+        margin: 0;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: rgba(2, 6, 23, 0.06);
+        border: 1px solid var(--border);
+        overflow-x: auto;
+        white-space: pre-wrap;
+      }
+
+      .quick-item code {
+        color: var(--text-primary);
+      }
+
+      .footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+        align-items: center;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      .meta-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .meta-pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding: 16px;
+        }
+
+        section {
+          padding: 36px 0;
+        }
+
+        .hero {
+          padding: 22px;
+          border-radius: 22px;
+        }
+
+        .overview-grid,
+        .card-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .panel,
+        .feature-card,
+        .quick-item {
+          padding: 18px;
+          border-radius: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section aria-label="Hero">
+        <div class="hero">
+          <div class="hero-top">
+            <span class="eyebrow">Metacognition</span>
+            <span class="version">Version 0.5.0</span>
+          </div>
+          <h1>AI Self Evaluation</h1>
+          <p class="tagline">
+            Match the right critique lens to every finished answer, so the model can
+            stress-test itself before the user sees the final version.
+          </p>
+        </div>
+      </section>
+
+      <section aria-label="Overview">
+        <div class="section-label">Section 2 - Overview</div>
+        <div class="overview-grid">
+          <div class="panel skill-identity">
+            <strong>AI Self Evaluation</strong>
+            <p class="muted" style="margin: 0;">
+              Chooses and stages a self-evaluation prompt for a completed AI response,
+              then waits for approval before the critique loop runs.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="section-label" style="margin-top: 0;">When to Use</div>
+            <ul class="pill-list">
+              <li class="pill">You just finished a fact-heavy answer</li>
+              <li class="pill">You want the strongest skeptical critique</li>
+              <li class="pill">You need a code review lens</li>
+              <li class="pill">You want better clarity and structure</li>
+              <li class="pill">The task is mixed and needs a custom prompt</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Triggers">
+        <div class="section-label">Section 3 - When to Use</div>
+        <div class="card-grid">
+          <div class="trigger"><code>"choose the best self-evaluation prompt"</code></div>
+          <div class="trigger"><code>"present it for approval"</code></div>
+          <div class="trigger"><code>"run the self-evaluation loop"</code></div>
+          <div class="trigger"><code>"generate a custom prompt"</code></div>
+          <div class="trigger"><code>"adapt the critique to the task"</code></div>
+        </div>
+      </section>
+
+      <section aria-label="What You Get">
+        <div class="section-label">Section 4 - What You Get</div>
+        <div class="panel">
+          <p style="margin-top: 0; margin-bottom: 10px; font-size: 1.05rem;">
+            A proposed self-evaluation prompt, a short rationale, and an approval request.
+          </p>
+          <p class="muted" style="margin: 0;">
+            After approval, the skill can run the critique loop and produce a structured
+            review or a revised answer, depending on what the user wants next.
+          </p>
+        </div>
+      </section>
+
+      <section aria-label="Key Features">
+        <div class="section-label">Section 5 - Key Features</div>
+        <div class="card-grid">
+          <article class="feature-card">
+            <span class="feature-title">Task-Aware Routing</span>
+            <p class="muted" style="margin: 0;">
+              Reads the completed task and chooses a prompt based on the dominant risk,
+              so factual work, code, policy, and writing get different lenses.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-title">Approval First</span>
+            <p class="muted" style="margin: 0;">
+              Stages the critique prompt for user approval before any self-evaluation
+              runs, which keeps the workflow explicit and controllable.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-title">Smart Fallback</span>
+            <p class="muted" style="margin: 0;">
+              When the library does not fit cleanly, it synthesizes a new prompt that
+              still preserves the full self-evaluation loop the user asked for.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-title">Structured Review Loop</span>
+            <p class="muted" style="margin: 0;">
+              Guides the post-approval critique through weaknesses, assumptions,
+              completeness, clarity, usefulness, and deeper insight.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-label="Limitations">
+        <div class="section-label">Section 6 - Limitations</div>
+        <div class="panel">
+          <ul class="limitations">
+            <li>Does NOT run the evaluation silently.</li>
+            <li>Does NOT skip user approval.</li>
+            <li>Does NOT ignore the original task context.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-label="Quick Start">
+        <div class="section-label">Section 7 - Quick Start</div>
+        <div class="quick-start">
+          <article class="quick-item">
+            <span class="label">Select a verification lens for factual work.</span>
+            <pre><code>choose the best self-evaluation prompt for this answer and present it for approval</code></pre>
+          </article>
+          <article class="quick-item">
+            <span class="label">Challenge a recommendation before it ships.</span>
+            <pre><code>pick the right critique lens for this recommendation memo and show me the prompt first</code></pre>
+          </article>
+          <article class="quick-item">
+            <span class="label">Audit code for correctness and edge cases.</span>
+            <pre><code>adapt the self-evaluation to this code review and present the prompt for approval</code></pre>
+          </article>
+          <article class="quick-item">
+            <span class="label">Improve clarity and teaching quality.</span>
+            <pre><code>choose the best self-evaluation prompt for this draft explanation and present it for approval</code></pre>
+          </article>
+          <article class="quick-item">
+            <span class="label">Generate a custom prompt when the library is not enough.</span>
+            <pre><code>generate a custom prompt because the library does not have a perfect match, then ask me to approve it</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section aria-label="Metadata">
+        <div class="section-label">Section 8 - Metadata Footer</div>
+        <div class="footer">
+          <span>Version: 0.5.0</span>
+          <span>Author: Ramna adaptation of a user-defined workflow</span>
+          <span>Created: 2026-03-29</span>
+          <span>Updated: 2026-03-29</span>
+          <span>License: MIT</span>
+          <div class="meta-pills">
+            <span class="meta-pill">metacognition</span>
+            <span class="meta-pill">evaluation</span>
+            <span class="meta-pill">prompts</span>
+            <span class="meta-pill">critique</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

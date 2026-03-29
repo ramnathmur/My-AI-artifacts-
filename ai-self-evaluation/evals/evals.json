@@ -1,0 +1,30 @@
+{
+  "skill_name": "ai-self-evaluation",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I just finished answering a user's question about whether a new battery chemistry is safe for consumer laptops. Choose the best self-evaluation prompt from the library, present it for approval, and make sure it checks factual claims and uncertainty.",
+      "expected_output": "Select a verification-focused prompt such as Chain of Verification, Source Verification Demand, or Honesty Check, then present the exact prompt text plus a short rationale and explicit approval request.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "The task was to draft a recommendation memo arguing for a remote-first policy. Choose the most appropriate self-evaluation prompt, present it for approval, and make sure it challenges assumptions, bias, and the strongest opposing view.",
+      "expected_output": "Select an adversarial or policy lens such as Devil's Advocate, Steelman Attack, Bias Audit, or Stakeholder Impact Assessment, then present the prompt with a concise reason and approval gate.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I finished writing onboarding documentation for a new internal API. Pick the best self-evaluation prompt, present it for approval, and make sure it checks clarity, completeness, structure, and practical usefulness.",
+      "expected_output": "Select a writing or documentation lens such as Weakness Hunt, Completeness Checklist, Tone & Audience Fit, or Information Architecture Review, then present the exact prompt and ask for approval.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "The answer was a hybrid brainstorm: half product strategy, half technical architecture, and the library doesn't seem to have one perfect match. Generate the most appropriate custom self-evaluation prompt and present it for approval.",
+      "expected_output": "Synthesize a custom prompt that preserves the full self-evaluation loop, explains why no single library prompt fit, and asks for approval before running.",
+      "files": []
+    }
+  ]
+}
+
